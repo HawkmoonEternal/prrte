@@ -1513,6 +1513,25 @@ int pmix_server_init(void)
         return prte_pmix_convert_status(prc);
     }
 
+#if PRTE_PMIX_PSET_MONITOR
+    /* the samples of the pstat monitors we run for process set monitors,
+     * to be summed and sent to the master */
+    PRTE_PMIX_CONSTRUCT_LOCK(&lock);
+    prc = PMIX_MONITOR_RESUSAGE_UPDATE;
+    ninfo = 1;
+    PMIX_INFO_CREATE(info, ninfo);
+    PMIX_INFO_LOAD(&info[0], PMIX_EVENT_HDLR_NAME, "PSET-MONITOR-SAMPLES", PMIX_STRING);
+    PMIx_Register_event_handler(&prc, 1, info, ninfo, prte_pmix_server_pset_monitor_update_handler,
+                                regcbfunc, &lock);
+    PRTE_PMIX_WAIT_THREAD(&lock);
+    prc = lock.status;
+    PRTE_PMIX_DESTRUCT_LOCK(&lock);
+    PMIX_INFO_FREE(info, ninfo);
+    if (PMIX_SUCCESS != prc) {
+        return prte_pmix_convert_status(prc);
+    }
+#endif
+
 #if defined(PMIX_ALLOC_TIMEOUT_WARNING)
     /* register the allocation-timeout-warning relay handler */
     PRTE_PMIX_CONSTRUCT_LOCK(&lock);
@@ -1576,6 +1595,14 @@ void pmix_server_start(void)
     PRTE_RML_RECV(PRTE_NAME_WILDCARD, PRTE_RML_TAG_MONITOR_RESP,
                   PRTE_RML_PERSISTENT, pmix_server_monitor_resp, NULL);
 
+#if PRTE_PMIX_PSET_MONITOR
+    /* setup recvs for process set monitors */
+    PRTE_RML_RECV(PRTE_NAME_WILDCARD, PRTE_RML_TAG_PSET_MONITOR_REQ,
+                  PRTE_RML_PERSISTENT, prte_pmix_server_process_pset_monitor_request, NULL);
+    PRTE_RML_RECV(PRTE_NAME_WILDCARD, PRTE_RML_TAG_PSET_MONITOR_UPDATE,
+                  PRTE_RML_PERSISTENT, prte_pmix_server_process_pset_monitor_update, NULL);
+#endif
+
     // setup recv for logging responses
     PRTE_RML_RECV(PRTE_NAME_WILDCARD, PRTE_RML_TAG_LOGGING_RESP,
                   PRTE_RML_PERSISTENT, pmix_server_logging_resp, NULL);
@@ -1622,6 +1649,11 @@ void pmix_server_finalize(void)
     PRTE_RML_CANCEL(PRTE_NAME_WILDCARD, PRTE_RML_TAG_QUERY_RESP);
     PRTE_RML_CANCEL(PRTE_NAME_WILDCARD, PRTE_RML_TAG_MONITOR_REQUEST);
     PRTE_RML_CANCEL(PRTE_NAME_WILDCARD, PRTE_RML_TAG_MONITOR_RESP);
+#if PRTE_PMIX_PSET_MONITOR
+    PRTE_RML_CANCEL(PRTE_NAME_WILDCARD, PRTE_RML_TAG_PSET_MONITOR_REQ);
+    PRTE_RML_CANCEL(PRTE_NAME_WILDCARD, PRTE_RML_TAG_PSET_MONITOR_UPDATE);
+    prte_pmix_server_pset_monitor_finalize();
+#endif
     PRTE_RML_CANCEL(PRTE_NAME_WILDCARD, PRTE_RML_TAG_LOGGING_RESP);
     if (PRTE_PROC_IS_MASTER) {
         PRTE_RML_CANCEL(PRTE_NAME_WILDCARD, PRTE_RML_TAG_LOGGING);

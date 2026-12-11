@@ -47,6 +47,7 @@ upcall; each file below implements a related group of them.
 | `pmix_server_group.c` | `group` — a thin pass-through to grpcomm. |
 | `pmix_server_job_ctrl.c` | `job_control` — kill/terminate/signal/define-pset, as daemon commands. |
 | `pmix_server_monitor.c` | `monitor` — heartbeat/file monitoring, fanned out to all daemons and collected. |
+| `pmix_server_pset_monitor.c` | process set monitors (`PMIX_MONITOR_PSET`): the master keeps one tracker per request, each daemon hosting members runs a periodic pstat monitor on them and sends the master its sums, and the master sends the requestor's daemon one averaged `PMIX_MONITOR_RESUSAGE_UPDATE` per `PMIX_MONITOR_RESOURCE_RATE`. Needs `PMIX_CAP_PSET_MONITOR`. |
 | `pmix_server_alloc*.c` | `allocate`, relayed to the DVM master and on to a scheduler. |
 | `pmix_server_session.c` | `session_control` — see its own section below. |
 
@@ -340,6 +341,7 @@ requester's index so the reply can find its way home:
 | tool connection | `PRTE_RML_TAG_PLM` | `..._TCONN_RESP` |
 | allocate / session ctrl | `PRTE_RML_TAG_SCHED` | `..._SCHED_RESP` |
 | monitor | `..._MONITOR_REQUEST` | `..._MONITOR_RESP` |
+| process set monitor | `..._PSET_MONITOR_REQ` | `..._PSET_MONITOR_UPDATE` |
 | log | `PRTE_RML_TAG_LOGGING` | `..._LOGGING_RESP` |
 
 When adding to a relay, remember that the index arriving on the wire has

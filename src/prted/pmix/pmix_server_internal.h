@@ -267,6 +267,27 @@ PMIX_CLASS_DECLARATION(prte_pmix_server_op_caddy_t);
         prte_event_active(&(_cd->ev), PRTE_EV_WRITE, 1);                           \
     } while (0);
 
+#if PRTE_PMIX_PSET_MONITOR
+/* process set monitors (pmix_server_pset_monitor.c) */
+PRTE_EXPORT extern pmix_status_t prte_pmix_server_pset_monitor_fn(const pmix_proc_t *requestor,
+                                                                  const pmix_info_t *monitor, pmix_status_t error,
+                                                                  const pmix_info_t directives[], size_t ndirs,
+                                                                  pmix_info_cbfunc_t cbfunc, void *cbdata);
+PRTE_EXPORT extern void prte_pmix_server_process_pset_monitor_request(int status, pmix_proc_t *sender,
+                                                                      pmix_data_buffer_t *buffer,
+                                                                      prte_rml_tag_t tg, void *cbdata);
+PRTE_EXPORT extern void prte_pmix_server_process_pset_monitor_update(int status, pmix_proc_t *sender,
+                                                                     pmix_data_buffer_t *buffer,
+                                                                     prte_rml_tag_t tg, void *cbdata);
+PRTE_EXPORT extern void prte_pmix_server_pset_monitor_update_handler(size_t evhdlr_registration_id, pmix_status_t status,
+                                                                     const pmix_proc_t *source,
+                                                                     pmix_info_t info[], size_t ninfo,
+                                                                     pmix_info_t results[], size_t nresults,
+                                                                     pmix_event_notification_cbfunc_fn_t cbfunc, void *cbdata);
+PRTE_EXPORT extern void prte_pmix_server_pset_monitor_departed(const pmix_proc_t *proc);
+PRTE_EXPORT extern void prte_pmix_server_pset_monitor_finalize(void);
+#endif
+
 #define PRTE_SERVER_PMIX_THREADSHIFT(p, s, st, m, pl, pn, fn, cf, cb)              \
     do {                                                                           \
         prte_pmix_server_op_caddy_t *_cd;                                          \

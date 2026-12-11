@@ -2088,15 +2088,13 @@ void prte_odls_base_spawn_proc(int fd, short sd, void *cbdata)
         state = PRTE_PROC_STATE_FAILED_TO_START;
         goto errorout;
     }
-    if (PRTE_PROC_IS_MASTER) {
-        /* locally store the pid */
-        pidval.type = PMIX_PID;
-        pidval.data.pid = child->pid;
-        /* store the PID for later retrieval */
-        rc = PMIx_Store_internal(&child->name, PMIX_PROC_PID, &pidval);
-        if (PMIX_SUCCESS != rc) {
-            PMIX_ERROR_LOG(rc);
-        }
+    /* locally store the pid - on every daemon, as a pstat monitor of the
+     * local procs (PMIX_MONITOR_TARGET_PROCS) finds a proc by it */
+    pidval.type = PMIX_PID;
+    pidval.data.pid = child->pid;
+    rc = PMIx_Store_internal(&child->name, PMIX_PROC_PID, &pidval);
+    if (PMIX_SUCCESS != rc) {
+        PMIX_ERROR_LOG(rc);
     }
     spawn_report(child, PRTE_PROC_STATE_RUNNING, PRTE_SUCCESS);
     PMIX_RELEASE(cd);

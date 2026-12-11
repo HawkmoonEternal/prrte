@@ -248,6 +248,11 @@ void prte_pmix_server_tool_departed(pmix_proc_t *tool)
     pmix_status_t ret;
     int rc;
 
+#if PRTE_PMIX_PSET_MONITOR
+    /* its process set monitors go with it */
+    prte_pmix_server_pset_monitor_departed(tool);
+#endif
+
     if (PRTE_PROC_IS_MASTER) {
         if (!PMIX_NSPACE_INVALID(prte_pmix_server_globals.scheduler.nspace) &&
             PMIX_CHECK_PROCID_STRICT(tool, &prte_pmix_server_globals.scheduler)) {

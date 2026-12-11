@@ -479,6 +479,19 @@ AC_DEFUN([PRTE_CHECK_PMIX],[
                        [$prte_pmix_nspace_update],
                        [Whether PMIx_server_register_nspace takes PMIX_NSPACE_UPDATE to mark an update])
 
+    dnl PMIx passes process set monitors (PMIX_MONITOR_PSET) and every
+    dnl cancel that is not local-only to the host's monitor function, and
+    dnl tags periodic resource-usage samples with their monitor id.
+    AC_MSG_CHECKING([for PMIx process set monitors])
+    PRTE_CHECK_PMIX_CAP([PSET_MONITOR],
+                        [AC_MSG_RESULT([yes])
+                         prte_pmix_pset_monitor=1],
+                        [AC_MSG_RESULT([no])
+                         prte_pmix_pset_monitor=0])
+    AC_DEFINE_UNQUOTED([PRTE_PMIX_PSET_MONITOR],
+                       [$prte_pmix_pset_monitor],
+                       [Whether PMIx passes process set monitors to the host])
+
     AC_MSG_CHECKING([for LTO compatibility])
     PRTE_CHECK_PMIX_CAP([LTO],
                         [PRTE_PMIX_LTO_CAPABILITY=1
